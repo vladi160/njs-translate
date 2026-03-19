@@ -1,0 +1,71 @@
+{
+  "name": "njs-translate",
+  "version": "1.0.0",
+  "description": "Lightweight, zero-dependency Node.js library for translating text via Google Translate — no API key required. Supports any language pair, batch translation, and CLI usage.",
+  "keywords": [
+    "translate",
+    "translation",
+    "google-translate",
+    "i18n",
+    "l10n",
+    "localization",
+    "internationalization",
+    "cli",
+    "typescript",
+    "nodejs",
+    "batch-translate"
+  ],
+  "author": "vladi160",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vladi160/njs-translate.git"
+  },
+  "homepage": "https://github.com/vladi160/njs-translate#readme",
+  "bugs": {
+    "url": "https://github.com/vladi160/njs-translate/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "bin": {
+    "njs-translate": "./dist/cli.cjs"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run build && npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.0",
+    "commander": "^12.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^2.0.0"
+  }
+}
