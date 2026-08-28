@@ -1,6 +1,6 @@
 {
   "name": "njs-translate",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Lightweight, zero-dependency Node.js library for translating text via Google Translate — no API key required. Supports any language pair, batch translation, and CLI usage.",
   "keywords": [
     "translate",

@@ -92,6 +92,23 @@ describe("translate()", () => {
     expect(calledUrl).toContain("sl=bg");
   });
 
+  it("calls translate.google.com with client=webapp and a tk token, not the old client=gtx/googleapis.com combination", async () => {
+    // Regression test: translate.googleapis.com + client=gtx (no token) is the
+    // well-known unofficial scraper signature Google started blocking with
+    // HTTP 429s. translate.google.com + client=webapp + a signed `tk` token —
+    // what the real website itself sends — is what actually works; see
+    // token.ts for the full story.
+    const fetchMock = makeFetchMock("Hello");
+    vi.stubGlobal("fetch", fetchMock);
+    await translate("Здравейте", { from: "bg", to: ["en"], delay: 0 });
+    const calledUrl: string = (fetchMock.mock.calls[0] as [string])[0];
+    expect(calledUrl).toContain("https://translate.google.com/translate_a/single");
+    expect(calledUrl).toContain("client=webapp");
+    expect(calledUrl).toMatch(/[?&]tk=\d/);
+    expect(calledUrl).not.toContain("googleapis.com");
+    expect(calledUrl).not.toContain("client=gtx");
+  });
+
   it("falls back to source text on HTTP error when onError is 'fallback'", async () => {
     vi.stubGlobal("fetch", makeFetchMock("", false));
     const result = await translate("Здравейте", {

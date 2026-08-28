@@ -1,7 +1,13 @@
 import type { TranslationMap, TranslateOptions, OnErrorStrategy } from "./types.js";
 import { TranslationError } from "./types.js";
+import { generateToken } from "./token.js";
 
-const GTRANS_URL = "https://translate.googleapis.com/translate_a/single";
+// translate.google.com (the real website's own endpoint), not
+// translate.googleapis.com — see token.ts for why: client=webapp on the real
+// domain requires a signed `tk` token, which is what actually distinguishes
+// legitimate-looking requests from the well-known "client=gtx" scraper
+// signature that started getting blocked.
+const GTRANS_URL = "https://translate.google.com/translate_a/single";
 
 // ─── Internal helpers ─────────────────────────────────────────────────────────
 
@@ -50,14 +56,24 @@ async function translateOne(
   to: string
 ): Promise<string> {
   const url = new URL(GTRANS_URL);
-  url.searchParams.set("client", "gtx");
+  url.searchParams.set("client", "webapp");
   url.searchParams.set("sl", from);
   url.searchParams.set("tl", to);
+  url.searchParams.set("hl", "en");
   url.searchParams.set("dt", "t");
+  url.searchParams.set("ie", "UTF-8");
+  url.searchParams.set("oe", "UTF-8");
+  url.searchParams.set("otf", "1");
+  url.searchParams.set("ssel", "0");
+  url.searchParams.set("tsel", "0");
+  url.searchParams.set("tk", generateToken(text));
   url.searchParams.set("q", text);
 
   const response = await fetch(url.toString(), {
-    headers: { "User-Agent": "Mozilla/5.0" },
+    headers: {
+      "User-Agent":
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    },
   });
 
   if (!response.ok) {
